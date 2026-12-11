@@ -37,10 +37,14 @@ SAKNE = Path(__file__).resolve().parent.parent
 
 
 def _db_cels() -> Path:
-    """1) LIKUMI_DB; 2) prasmes pašas data/pb-likumi.db (ielādēta publiskā DB);
-    3) ja prasme ir apakšmodulis datu izgūšanas repozitorijā: tā darba DB."""
+    """1) LIKUMI_DB; 2) koplietotā DB, ko mašīnai pievieno serveris: /opt/pb-db/likumi/pb-likumi.db
+    (mapi var mainīt ar PB_DB_DIR); 3) prasmes pašas data/pb-likumi.db (ielādēta ar download.py);
+    4) ja prasme ir apakšmodulis datu izgūšanas repozitorijā: tā darba DB."""
     if os.environ.get("LIKUMI_DB"):
         return Path(os.environ["LIKUMI_DB"])
+    kopiga = Path(os.environ.get("PB_DB_DIR") or "/opt/pb-db") / "likumi" / "pb-likumi.db"
+    if kopiga.exists():
+        return kopiga
     sava = SAKNE / "data" / "pb-likumi.db"
     izgusanas = SAKNE.parent / "data" / "work" / "likumi.db"
     return izgusanas if (not sava.exists() and izgusanas.exists()) else sava
@@ -68,7 +72,7 @@ SAITES = {
 
 def savienot() -> sqlite3.Connection:
     if not DB.exists():
-        sys.exit(f"nav datubāzes {DB} (norādi LIKUMI_DB=/ceļš/likumi.db)")
+        sys.exit(f"nav datubāzes {DB}: palaid python3 scripts/download.py (vai norādi LIKUMI_DB=/ceļš/likumi.db)")
     c = sqlite3.connect(f"file:{DB}?mode=ro", uri=True, timeout=30)
     try:    # publiskajā DB ir tabula meta; izgūšanas repozitorija darba DB tās nav
         v = c.execute("SELECT vertiba FROM meta WHERE atslega='schema_version'").fetchone()

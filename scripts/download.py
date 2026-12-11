@@ -15,6 +15,9 @@ latest.json -> gabali (atsākami) -> katra gabala sha256 -> age -d -> zstd -d ->
 data/pb-likumi.db. Ja versija nav mainījusies, neko nedara. Atsakās no datubāzes ar schema_version, ko rīks
 nesaprot (tad vispirms jāatjauno prasme).
 
+Ja mašīnai ir pievienota koplietotā datubāze /opt/pb-db/likumi/pb-likumi.db (mapi maina PB_DB_DIR), rīki lasa to un
+šis skripts neko nelejupielādē (izņemot ar --force).
+
 Vajag komandas `age` un `zstd`. Tikai Python standarta bibliotēka. Manifesta adrese: https://..., file://... vai ceļš.
 """
 import argparse
@@ -37,6 +40,8 @@ V = PROJEKTS.upper().replace("-", "_")                    # vides mainīgo prefi
 
 DATI = SAKNE / "data"
 DB = DATI / f"{PROJEKTS}.db"
+# Koplietotā DB, ko mašīnai pievieno serveris (tikai lasāma, atjaunina serveris): ja tā ir, search.py lasa to.
+KOPIGA = Path(os.environ.get("PB_DB_DIR") or "/opt/pb-db") / PROJEKTS.removeprefix("pb-") / f"{PROJEKTS}.db"
 VERSIJA = DATI / "versija.json"
 ENV = SAKNE / ".env"
 
@@ -120,6 +125,10 @@ def main():
     ap.add_argument("--parbaudit", action="store_true", help="neko nelejupielādē: tikai salīdzina versijas")
     ap.add_argument("--force", action="store_true", help="ielādēt arī tad, ja versija nav mainījusies")
     a = ap.parse_args()
+    if KOPIGA.exists() and not a.force:
+        log(f"mašīnai ir pievienota koplietotā datubāze {KOPIGA}: rīki lasa to, nekas nav jālejupielādē "
+            "(savu kopiju mapē data/ ielādē ar --force)")
+        return
     if not a.latest:
         sys.exit(f"KĻŪDA: nav manifesta adreses: ieraksti LATEST_URL=... failā {ENV}")
     with lasit(adrese(a.latest)) as r:

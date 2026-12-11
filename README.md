@@ -7,7 +7,8 @@ likumi.lv. Lietošana aģentam: [SKILL.md](SKILL.md).
   (`konteksts --rezims nozime | hibrids`) papildus vajag `numpy`, `torch`, `transformers` un modeli `BAAI/bge-m3`
 - `scripts/atsauce.py`, `scripts/teksta_atsauces.py`: atsauču veidošana un atpazīšana
 - `scripts/download.py`: ielādē vai atjaunina datubāzi pēc manifesta `latest.json` (sha256, `age -d`, `zstd -d`)
-- `data/pb-likumi.db`: datubāze; repozitorijā tās nav. Ceļu var norādīt ar `LIKUMI_DB=/ceļš/likumi.db`.
+- `data/pb-likumi.db`: datubāze; repozitorijā tās nav. Rīks to meklē šādā secībā: `LIKUMI_DB=/ceļš/likumi.db`;
+  koplietotā `/opt/pb-db/likumi/pb-likumi.db` (mapi maina `PB_DB_DIR`; tad nekas nav jālejupielādē); `data/pb-likumi.db`.
 
 Datubāzi sagatavo un publicē datu izgūšanas repozitorijs `pb-likumi`, kurā šis repozitorijs ir apakšmodulis `skill/`.
 Šis repozitorijs par izgūšanu neko nezina; vienīgais līgums starp abiem ir datubāzes shēma (`schema_version`

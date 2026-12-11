@@ -16,7 +16,9 @@ Visas komandas palaid no šīs mapes (tās, kurā atrodas šis fails):
 python3 scripts/search.py <komanda> ...
 ```
 
-Ja datubāze atrodas citur, norādi to ar vides mainīgo `LIKUMI_DB=/ceļš/likumi.db`.
+Datubāzi rīks meklē šādā secībā: vides mainīgais `LIKUMI_DB=/ceļš/likumi.db`; koplietotā datubāze
+`/opt/pb-db/likumi/pb-likumi.db` (ja tā mašīnai ir pievienota, nekas nav jālejupielādē); šīs mapes `data/pb-likumi.db`
+(ielādē `python3 scripts/download.py`).
 
 ## Ātrākais ceļš: jautājums -> normas ar atsaucēm
 

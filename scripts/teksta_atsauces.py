@@ -151,7 +151,9 @@ if __name__ == "__main__":
     import sys
     from pathlib import Path
     import os
-    c = sqlite3.connect(os.environ.get("LIKUMI_DB") or Path(__file__).resolve().parent.parent / "data" / "pb-likumi.db")
+    kopiga = Path(os.environ.get("PB_DB_DIR") or "/opt/pb-db") / "likumi" / "pb-likumi.db"      # sk. search.py _db_cels
+    c = sqlite3.connect(os.environ.get("LIKUMI_DB") or (kopiga if kopiga.exists() else
+                        Path(__file__).resolve().parent.parent / "data" / "pb-likumi.db"))
     r = Atrisinatajs(c)
     for t in sys.argv[1:] or ["Izdoti saskaņā ar Ministru kabineta iekārtas likuma 15.panta otro daļu",
                               'Grozījumi likumā "Par valsts un pašvaldību mantas atsavināšanu"',
